@@ -1512,6 +1512,21 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
+  if (activeThread) {
+    actionItems.push({
+      kind: "action",
+      value: "open-thread-notes",
+      title: gt("Open thread notes"),
+      searchTerms: ["notes", "scratch", "pad"],
+      icon: <SquarePenIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        useRightPanelStore
+          .getState()
+          .open(scopeThreadRef(activeThread.environmentId, activeThread.id), "notes");
+      },
+    });
+  }
+
   if (activeThreadKey !== null && supportsThreadFind) {
     actionItems.push({
       kind: "action",

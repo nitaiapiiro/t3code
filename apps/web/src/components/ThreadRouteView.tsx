@@ -8,6 +8,8 @@ import { Link, Navigate, useNavigate } from "@tanstack/react-router";
 import { T } from "gt-react";
 import { useEffect, useState } from "react";
 
+import { ThreadNotesEditor } from "./ThreadNotesEditor";
+import { useThreadNotesViewStore } from "../threadNotesViewStore";
 import ChatView from "./ChatView";
 import { BackgroundThreadContext, HiddenThreadContext } from "./chat/backgroundThread";
 import { Button } from "./ui/button";
@@ -63,6 +65,7 @@ export function ThreadRouteView({
   background?: boolean;
 }) {
   const navigate = useNavigate();
+  const notesKey = useThreadNotesViewStore((state) => state.mainThreadKey);
   const draftId = target.kind === "draft" ? target.draftId : null;
   const draftSession = useComposerDraftStore((store) =>
     draftId === null ? null : store.getDraftSession(draftId),
@@ -234,13 +237,29 @@ export function ThreadRouteView({
     );
   }
 
+  const notesVisible =
+    serverThreadRef !== null && notesKey === scopedThreadKey(serverThreadRef) && view !== null;
+
   return (
     <SidebarInset
       className="h-svh min-h-0 overflow-hidden overscroll-y-none md:h-dvh"
       inert={background}
     >
       <BackgroundThreadContext value={background}>
-        <HiddenThreadContext value={background}>{view}</HiddenThreadContext>
+        <div
+          className={notesVisible ? "hidden" : "flex min-h-0 flex-1 flex-col"}
+          inert={notesVisible}
+        >
+          <HiddenThreadContext value={background || notesVisible}>{view}</HiddenThreadContext>
+        </div>
+        {serverThreadRef && notesVisible ? (
+          <ThreadNotesEditor
+            key={notesKey}
+            threadRef={serverThreadRef}
+            main
+            visible={!background}
+          />
+        ) : null}
       </BackgroundThreadContext>
       {background ? null : redirect}
     </SidebarInset>
