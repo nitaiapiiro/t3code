@@ -1,5 +1,6 @@
 import * as Migrator from "effect/sql/Migrator";
 import * as Effect from "effect/Effect";
+import { hasPendingForkMigrations, runForkMigrations } from "./ForkMigrations.ts";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
@@ -326,7 +327,11 @@ export const hasPendingMigrations = Effect.fn("hasPendingMigrations")(function* 
     FROM effect_sql_migrations
   `;
   const row = rows[0];
-  return (row?.latestId ?? 0) < latestMigrationId || (row?.previewRows ?? 0) > 0;
+  return (
+    (row?.latestId ?? 0) < latestMigrationId ||
+    (row?.previewRows ?? 0) > 0 ||
+    (yield* hasPendingForkMigrations())
+  );
 });
 
 const run = Migrator.make({});
@@ -411,5 +416,6 @@ export const runMigrations = Effect.fn("runMigrations")(function* ({
       "Database migration history diverges from this build; recorded migration ids are skipped, not reconciled by name.",
     ).pipe(Effect.annotateLogs({ divergent }));
   }
+  if (toMigrationInclusive === undefined) yield* runForkMigrations();
   return executedMigrations;
 });

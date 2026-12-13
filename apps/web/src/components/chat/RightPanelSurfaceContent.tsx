@@ -1,3 +1,4 @@
+import { ThreadNotesEditor } from "../ThreadNotesEditor";
 import { useGT } from "gt-react";
 import type {
   EditorId,
@@ -111,6 +112,14 @@ export function RightPanelSurfaceContent(props: {
           visible={visible}
           threadRef={threadRef}
           surface={surface}
+        />
+      );
+    case "notes":
+      return (
+        <ThreadNotesEditor
+          key={scopedThreadKey(threadRef)}
+          threadRef={threadRef}
+          visible={visible && props.activeSurfaceId === surface.id}
         />
       );
     case "diff":

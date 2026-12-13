@@ -6,6 +6,7 @@ import { isSideChatOf, promoteThreadTab } from "../lib/threadTabs";
 import { readThreadShell } from "../state/entities";
 import { type LinkedThreadSurface, linkedThreadRouteParams } from "../linkedThreadSurface";
 import { type ThreadSurface, useRightPanelStore } from "../rightPanelStore";
+import { useThreadNotesViewStore } from "../threadNotesViewStore";
 import { buildThreadRouteParams } from "../threadRoutes";
 
 /**
@@ -14,8 +15,14 @@ import { buildThreadRouteParams } from "../threadRoutes";
  */
 export function useOpenSurfaceInMainView(panelRef: ScopedThreadRef | null) {
   const navigate = useNavigate();
-  return (surface: ThreadSurface | LinkedThreadSurface) => {
+  return (surface: ThreadSurface | LinkedThreadSurface | { id: "notes"; kind: "notes" }) => {
     if (panelRef === null) return;
+    if (surface.kind === "notes") {
+      useRightPanelStore.getState().closeSurface(panelRef, surface.id);
+      useThreadNotesViewStore.getState().open(panelRef);
+      void navigate({ to: "/$environmentId/$threadId", params: buildThreadRouteParams(panelRef) });
+      return;
+    }
     if (surface.kind === "linked-thread") {
       useRightPanelStore.getState().closeSurface(panelRef, surface.id);
       void navigate({
